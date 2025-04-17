@@ -70,6 +70,16 @@ ORDER BY p.debut ASC;
 -   What is the primary key for the table?
 -   Use SQL to show how many records were returned.
 
+```{sql connection=con}
+SELECT COUNT(*) AS total_records
+FROM (
+  SELECT playerID
+  FROM People
+  WHERE finalGame >= '2021-04-01'
+) AS active_players;
+
+```
+
 playerID is the primary key for the People table
 
 b.  Use the Player and Appearances tables to create a table with the playerID, first name, last name, and total number of games for players who had appearances in the 2023 season. Sort in order of most games with appearances in the season and show the first 8 players.
