@@ -23,8 +23,6 @@ library(duckdb)
 
 # Establish connection to the DuckDB database file
 con <- dbConnect(duckdb(dbdir = "../data/lahman23.duckdb"))
-class(con)
-
 
 ```
 
@@ -68,6 +66,9 @@ ORDER BY p.debut ASC;
 ```
 
 -   What is the primary key for the table?
+
+playerID is the primary key for the People table
+
 -   Use SQL to show how many records were returned.
 
 ```{sql connection=con}
@@ -79,8 +80,6 @@ FROM (
 ) AS active_players;
 
 ```
-
-playerID is the primary key for the People table
 
 b.  Use the Player and Appearances tables to create a table with the playerID, first name, last name, and total number of games for players who had appearances in the 2023 season. Sort in order of most games with appearances in the season and show the first 8 players.
 
@@ -149,7 +148,7 @@ GROUP BY p.playerID;
 
 -   What is the primary key and the foreign key used in your query?
 
-The primary key is playerID in the Batting table and the foreign key is playerID in Batting references playerID in the People table
+People.player ID is the primary key in the People table, uniquely identifying each player, and Batting.playerID is the foreign key in the Batting table.
 
 6.  Use `Batting` to create a result set with the year (starting with 1871) and the average batting average for ALL players across all stints that year and place in descending order by the batting average.
 
@@ -230,6 +229,10 @@ ggplot(year_ba_erb_df, aes(x = EarnedRunsPerBatter, y = BattingAvg)) +
 ```
 
 -   What do you notice about the plots? Comment on the slope of the smother and the ranges of the axes.
+
+Most decades show a positive slope in the linear smoother, meaning higher Earned Runs per Batter (ERB) are generally associated with higher Batting Averages (BA). The slope is steeper in earlier decades like the 1920s and 1930s, suggesting a stronger relationship, while more recent decades such as the 2010s and 2020s have flatter slopes, indicating a weaker connection.
+
+The x-axis (ERB) ranges vary by decade, with lower ERB values in earlier years, likely due to changes in pitching styles or scoring. The y-axis (BA) is fairly consistent, typically between .240 and .300, though earlier eras show slightly higher peaks.
 
 11. Close your connection.
 
