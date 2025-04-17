@@ -111,6 +111,19 @@ ORDER BY BattingAverage DESC;
 
 ```
 
+```{sql connection=con}
+SELECT 
+  playerID,
+  1.0 * SUM(H) / SUM(AB) AS batting_average
+FROM Batting
+WHERE yearID = 2016
+GROUP BY playerID
+HAVING SUM(AB) >= 50
+ORDER BY batting_average DESC;
+
+
+```
+
 5.  Use `People` and `Batting` to calculate the batting average (`H` / `AB`) for Babe Ruth in 1931?
 
 -   Use SQL to get Ruth's playerID and then use that ID to get his total Hits (`H`) and total At Bats (`AB`) in 1931.
@@ -122,10 +135,15 @@ ORDER BY BattingAverage DESC;
 -   Round it to three digits as part of the SELECT.
 
 ```{sql connection=con}
-SELECT playerID, SUM(H) AS TotalHits, SUM(AB) AS TotalAB
-FROM Batting
-WHERE playerID = 'ruthba01' AND yearID = 1931
-GROUP BY playerID;
+SELECT 
+  p.playerID,
+  ROUND(1.0 * SUM(b.H) / SUM(b.AB), 3) AS batting_average
+FROM People p
+JOIN Batting b ON p.playerID = b.playerID
+WHERE p.nameFirst = 'Babe' AND p.nameLast = 'Ruth' AND b.yearID = 1931
+GROUP BY p.playerID;
+
+
 
 ```
 
