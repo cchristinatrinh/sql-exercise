@@ -1,0 +1,164 @@
+---
+title: 'DATA-413/613 HW 7: Databases and SQL'
+author: "Christina Trinh"
+number-sections: true
+embed-resources: true
+format: html
+---
+
+# Lahman Data
+
+The Lahman database of baseball statistics is well known and documented here: <http://seanlahman.com/>.
+
+There is a DuckDB version of the database in the `data` folder, along with a data dictionary.
+
+Answer most questions using SQL code chunks. Use R chunks only for 1, 9, 10, and 11. Do not use the R Lahman package.
+
+1.  Create a connection to the Lahman data in the "data" folder.
+
+```{r}
+library(DBI)
+
+# Establish connection to the DuckDB database file
+con <- dbConnect(duckdb::duck_db(), "lahman23.duckdb")
+
+```
+
+2.  Use SQL to show the all the tables in this database.
+
+-   Show the columns in the Batting table and their column type.
+-   Show the columns in the Appearances table and their column type.
+
+```{sql connection=}
+SELECT name FROM sqlite_master WHERE type='table';
+PRAGMA table_info(Batting);
+PRAGMA table_info(Appearances);
+
+```
+
+3.  
+
+<!-- -->
+
+a.  Use the People table to create a table with playerID, first name, last name, debut and final game for players who played on or after the start of the 2021 season, on 1 April 2021, ordered by their debut with earliest at the top.
+
+```{sql connection=}
+SELECT playerID, nameFirst, nameLast, debut, finalGame
+FROM People
+WHERE debut >= '2021-04-01'
+ORDER BY debut;
+
+```
+
+-   What is the primary key for the table?
+-   Use SQL to show how many records were returned.
+
+playerID is the primary key for the People table
+
+b.  Use the Player and Appearances tables to create a table with the playerID, first name, last name, and total number of games for players who had appearances in the 2023 season. Sort in order of most games with appearances in the season and show the first 8 players.
+
+```{sql connection=}
+SELECT p.playerID, p.nameFirst, p.nameLast, COUNT(a.g_all) AS G_all
+FROM Player p
+JOIN Appearances a ON p.playerID = a.playerID
+WHERE a.yearID = 2023
+GROUP BY p.playerID
+ORDER BY G_all DESC
+LIMIT 8;
+
+```
+
+<!-- -->
+
+4.  Use the Batting table to create a table with the batting averages (defined as hits divided by at-bats, or `H/AB`), and the associated playerID's, for the 2016 season in descending order.
+
+-   Be sure to account for players who may have more than one stint (record) as they played for more than one team in the season.
+-   Only include individuals with at least 50 at-bats.
+
+```{sql connection=}
+SELECT playerID, SUM(H) / SUM(AB) AS BattingAverage
+FROM Batting
+WHERE yearID = 2016 AND AB >= 50
+GROUP BY playerID
+ORDER BY BattingAverage DESC;
+
+```
+
+5.  Use `People` and `Batting` to calculate the batting average (`H` / `AB`) for Babe Ruth in 1931?
+
+-   Use SQL to get Ruth's playerID and then use that ID to get his total Hits (`H`) and total At Bats (`AB`) in 1931.
+
+-   He only played for one team.
+
+-   This should only be one SQL call (and you won't get credit if you manually type Ruth's playerID).
+
+-   Round it to three digits as part of the SELECT.
+
+```{sql connection=}
+SELECT playerID, SUM(H) AS TotalHits, SUM(AB) AS TotalAB
+FROM Batting
+WHERE playerID = 'ruthba01' AND yearID = 1931
+GROUP BY playerID;
+
+```
+
+-   What is the primary key and the foreign key used in your query?
+
+The primary key is playerID in the Batting table and the foreign key is playerID in Batting references playerID in the People table
+
+6.  Use `Batting` to create a result set with the year (starting with 1871) and the average batting average for ALL players across all stints that year and place in descending order by the batting average.
+
+-   A year's batting average is the total number of hits (`H`) for all players divided by the total number of official at bats (`AB`) for all players.
+
+```{sql connection=}
+SELECT yearID, SUM(H) / SUM(AB) AS AvgBattingAverage
+FROM Batting
+GROUP BY yearID
+ORDER BY AvgBattingAverage DESC;
+
+```
+
+7.  Use `Batting` and `Pitching` to create a result set with the year, the overall batting average for the year, and the overall average of Earned Runs per batter for the year and the Ratio of batting average divided by Earned Runs per Batter for each year.
+
+-   Calculate average of Earned Runs per batter for the year as Earned Runs (`ER`)/batters faced by pitcher (`BFP`) from the `Pitching` table.
+-   Sort by Ratio with the lowest values at the top.
+-   You should have one row for each year that summarizes the results across all batters/pitchers.
+
+```{sql connection=}
+SELECT b.yearID,
+       SUM(b.H) / SUM(b.AB) AS BattingAvg,
+       SUM(p.ER) / SUM(p.BFP) AS EarnedRunsPerBatter,
+       (SUM(b.H) / SUM(b.AB)) / (SUM(p.ER) / SUM(p.BFP)) AS Ratio
+FROM Batting b
+JOIN Pitching p ON b.yearID = p.yearID
+GROUP BY b.yearID
+ORDER BY Ratio;
+
+```
+
+8.  Write the result of the previous query to the output folder as "year_ba_erb.csv".
+
+```{sql connection=}
+write.csv(result, "year_ba_erb.csv", row.names = FALSE)
+
+```
+
+9.  Repeat the query from 7 but do so in a way that returns an R data.frame. Save the data frame.
+
+```{r}
+
+```
+
+10. Plot the relationship between ERB and BA with a linear smoother and facet by decade so it looks like the plot below.
+
+```{r}
+
+```
+
+-   What do you notice about the plots? Comment on the slope of the smother and the ranges of the axes.
+
+11. Close your connection.
+
+```{r}
+
+```
