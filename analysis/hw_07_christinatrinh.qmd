@@ -20,7 +20,9 @@ Answer most questions using SQL code chunks. Use R chunks only for 1, 9, 10, and
 library(DBI)
 
 # Establish connection to the DuckDB database file
-con <- dbConnect(duckdb::duck_db(), "lahman23.duckdb")
+con <- dbConnect(duckdb::duck_db(), "..data/lahman23.duckdb")
+
+
 
 ```
 
