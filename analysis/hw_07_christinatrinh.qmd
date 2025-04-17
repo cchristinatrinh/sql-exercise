@@ -57,10 +57,13 @@ PRAGMA table_info(Appearances);
 a.  Use the People table to create a table with playerID, first name, last name, debut and final game for players who played on or after the start of the 2021 season, on 1 April 2021, ordered by their debut with earliest at the top.
 
 ```{sql connection=con}
-SELECT playerID, nameFirst, nameLast, debut, finalGame
-FROM People
-WHERE debut >= '2021-04-01'
-ORDER BY debut;
+SELECT DISTINCT p.playerID, p.nameFirst, p.nameLast, p.debut, p.finalGame
+FROM People p
+JOIN Appearances a ON p.playerID = a.playerID
+WHERE p.finalGame >= '2021-04-01'
+ORDER BY p.debut ASC;
+
+
 
 ```
 
@@ -72,13 +75,13 @@ playerID is the primary key for the People table
 b.  Use the Player and Appearances tables to create a table with the playerID, first name, last name, and total number of games for players who had appearances in the 2023 season. Sort in order of most games with appearances in the season and show the first 8 players.
 
 ```{sql connection=con}
-SELECT p.playerID, p.nameFirst, p.nameLast, COUNT(a.g_all) AS G_all
-FROM Player p
+SELECT p.playerID, p.nameFirst, p.nameLast, a.G_all
+FROM People p
 JOIN Appearances a ON p.playerID = a.playerID
 WHERE a.yearID = 2023
-GROUP BY p.playerID
-ORDER BY G_all DESC
+ORDER BY a.G_all DESC
 LIMIT 8;
+
 
 ```
 
