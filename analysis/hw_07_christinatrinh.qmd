@@ -33,20 +33,11 @@ con <- dbConnect(duckdb(dbdir = "../data/lahman23.duckdb"))
 
 ```{sql connection=con}
 
-SELECT name FROM sqlite_master WHERE type='table';
+DESCRIBE;
 
 
 ```
 
-```{sql connection=con}
-PRAGMA table_info(Batting);
-
-```
-
-```{sql connection=con}
-PRAGMA table_info(Appearances);
-
-```
 
 3.  
 
@@ -55,14 +46,18 @@ PRAGMA table_info(Appearances);
 a.  Use the People table to create a table with playerID, first name, last name, debut and final game for players who played on or after the start of the 2021 season, on 1 April 2021, ordered by their debut with earliest at the top.
 
 ```{sql connection=con}
-SELECT DISTINCT p.playerID, p.nameFirst, p.nameLast, p.debut, p.finalGame
-FROM People p
-JOIN Appearances a ON p.playerID = a.playerID
+SELECT 
+  DISTINCT p.playerID, 
+  p.nameFirst, 
+  p.nameLast, 
+  p.debut, 
+  p.finalGame
+FROM 
+  People p
+JOIN Appearances a 
+  ON p.playerID = a.playerID
 WHERE p.finalGame >= '2021-04-01'
 ORDER BY p.debut ASC;
-
-
-
 ```
 
 -   What is the primary key for the table?
@@ -192,7 +187,7 @@ COPY (
   JOIN Pitching p ON b.yearID = p.yearID
   GROUP BY b.yearID
   ORDER BY Ratio
-) TO 'year_ba_erb.csv' (FORMAT CSV, HEADER);
+) TO 'year_ba_erb.csv' (HEADER, DELIMITER ',');
 ```
 
 9.  Repeat the query from 7 but do so in a way that returns an R data.frame. Save the data frame.
