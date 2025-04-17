@@ -199,7 +199,18 @@ COPY (
 9.  Repeat the query from 7 but do so in a way that returns an R data.frame. Save the data frame.
 
 ```{r}
+query <- "
+SELECT b.yearID,
+       SUM(b.H) * 1.0 / SUM(b.AB) AS BattingAvg,
+       SUM(p.ER) * 1.0 / SUM(p.BFP) AS EarnedRunsPerBatter,
+       (SUM(b.H) * 1.0 / SUM(b.AB)) / (SUM(p.ER) * 1.0 / SUM(p.BFP)) AS Ratio
+FROM Batting b
+JOIN Pitching p ON b.yearID = p.yearID
+GROUP BY b.yearID
+ORDER BY Ratio;
+"
 
+year_ba_erb_df <- dbGetQuery(con, query)
 ```
 
 10. Plot the relationship between ERB and BA with a linear smoother and facet by decade so it looks like the plot below.
