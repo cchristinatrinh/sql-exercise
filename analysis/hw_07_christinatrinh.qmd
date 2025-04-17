@@ -216,7 +216,17 @@ year_ba_erb_df <- dbGetQuery(con, query)
 10. Plot the relationship between ERB and BA with a linear smoother and facet by decade so it looks like the plot below.
 
 ```{r}
+year_ba_erb_df <- year_ba_erb_df %>%
+  mutate(decade = floor(yearID / 10) * 10)
 
+ggplot(year_ba_erb_df, aes(x = EarnedRunsPerBatter, y = BattingAvg)) +
+  geom_point(size = 2) +
+  geom_smooth(method = "lm", se = FALSE, color = "blue", linewidth = 1) +
+  facet_wrap(~decade, scales = "free") +
+  labs(
+    x = "ERB",
+    y = "BA"
+  )
 ```
 
 -   What do you notice about the plots? Comment on the slope of the smother and the ranges of the axes.
@@ -224,5 +234,5 @@ year_ba_erb_df <- dbGetQuery(con, query)
 11. Close your connection.
 
 ```{r}
-
+dbDisconnect(con, shutdown = TRUE)
 ```
