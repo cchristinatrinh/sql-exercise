@@ -184,8 +184,16 @@ ORDER BY Ratio;
 8.  Write the result of the previous query to the output folder as "year_ba_erb.csv".
 
 ```{sql connection=con}
-write.csv(result, "year_ba_erb.csv", row.names = FALSE)
-
+COPY (
+  SELECT b.yearID,
+         SUM(b.H) / SUM(b.AB) AS BattingAvg,
+         SUM(p.ER) / SUM(p.BFP) AS EarnedRunsPerBatter,
+         (SUM(b.H) / SUM(b.AB)) / (SUM(p.ER) / SUM(p.BFP)) AS Ratio
+  FROM Batting b
+  JOIN Pitching p ON b.yearID = p.yearID
+  GROUP BY b.yearID
+  ORDER BY Ratio
+) TO 'year_ba_erb.csv' (FORMAT CSV, HEADER);
 ```
 
 9.  Repeat the query from 7 but do so in a way that returns an R data.frame. Save the data frame.
