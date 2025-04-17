@@ -17,11 +17,13 @@ Answer most questions using SQL code chunks. Use R chunks only for 1, 9, 10, and
 1.  Create a connection to the Lahman data in the "data" folder.
 
 ```{r}
+library(tidyverse)
 library(DBI)
+library(duckdb)
 
 # Establish connection to the DuckDB database file
-con <- dbConnect(duckdb::duck_db(), "..data/lahman23.duckdb")
-
+con <- dbConnect(duckdb(dbdir = "../data/lahman23.duckdb"))
+class(con)
 
 
 ```
@@ -31,9 +33,19 @@ con <- dbConnect(duckdb::duck_db(), "..data/lahman23.duckdb")
 -   Show the columns in the Batting table and their column type.
 -   Show the columns in the Appearances table and their column type.
 
-```{sql connection=}
+```{sql connection=con}
+
 SELECT name FROM sqlite_master WHERE type='table';
+
+
+```
+
+```{sql connection=con}
 PRAGMA table_info(Batting);
+
+```
+
+```{sql connection=con}
 PRAGMA table_info(Appearances);
 
 ```
@@ -44,7 +56,7 @@ PRAGMA table_info(Appearances);
 
 a.  Use the People table to create a table with playerID, first name, last name, debut and final game for players who played on or after the start of the 2021 season, on 1 April 2021, ordered by their debut with earliest at the top.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT playerID, nameFirst, nameLast, debut, finalGame
 FROM People
 WHERE debut >= '2021-04-01'
@@ -59,7 +71,7 @@ playerID is the primary key for the People table
 
 b.  Use the Player and Appearances tables to create a table with the playerID, first name, last name, and total number of games for players who had appearances in the 2023 season. Sort in order of most games with appearances in the season and show the first 8 players.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT p.playerID, p.nameFirst, p.nameLast, COUNT(a.g_all) AS G_all
 FROM Player p
 JOIN Appearances a ON p.playerID = a.playerID
@@ -77,7 +89,7 @@ LIMIT 8;
 -   Be sure to account for players who may have more than one stint (record) as they played for more than one team in the season.
 -   Only include individuals with at least 50 at-bats.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT playerID, SUM(H) / SUM(AB) AS BattingAverage
 FROM Batting
 WHERE yearID = 2016 AND AB >= 50
@@ -96,7 +108,7 @@ ORDER BY BattingAverage DESC;
 
 -   Round it to three digits as part of the SELECT.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT playerID, SUM(H) AS TotalHits, SUM(AB) AS TotalAB
 FROM Batting
 WHERE playerID = 'ruthba01' AND yearID = 1931
@@ -112,7 +124,7 @@ The primary key is playerID in the Batting table and the foreign key is playerID
 
 -   A year's batting average is the total number of hits (`H`) for all players divided by the total number of official at bats (`AB`) for all players.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT yearID, SUM(H) / SUM(AB) AS AvgBattingAverage
 FROM Batting
 GROUP BY yearID
@@ -126,7 +138,7 @@ ORDER BY AvgBattingAverage DESC;
 -   Sort by Ratio with the lowest values at the top.
 -   You should have one row for each year that summarizes the results across all batters/pitchers.
 
-```{sql connection=}
+```{sql connection=con}
 SELECT b.yearID,
        SUM(b.H) / SUM(b.AB) AS BattingAvg,
        SUM(p.ER) / SUM(p.BFP) AS EarnedRunsPerBatter,
@@ -140,7 +152,7 @@ ORDER BY Ratio;
 
 8.  Write the result of the previous query to the output folder as "year_ba_erb.csv".
 
-```{sql connection=}
+```{sql connection=con}
 write.csv(result, "year_ba_erb.csv", row.names = FALSE)
 
 ```
